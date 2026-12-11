@@ -1,7 +1,7 @@
 {
   "name": "weekly-executive-briefing",
   "displayName": "Weekly Executive Briefing",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "An executive Customer Success advisor for CS leaders. Builds you a weekly briefing Artifact from your ClientSuccess data and refreshes it every Monday \u2014 retention risk surfaced early, the handful of customers worth your time, and the outreach drafted.",
   "author": {
     "name": "ClientSuccess"
