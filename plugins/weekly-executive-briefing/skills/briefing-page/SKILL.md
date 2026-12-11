@@ -47,31 +47,37 @@ delete; no page is a failed setup.
 
 ## Building it, the first time
 
-1. Confirm the user wants it. Call it an interactive Artifact, not just a
+1. Confirm the user wants it — unless `setup` is already running, which asks
+   this itself. Never ask twice. Call it an interactive Artifact, not just a
    page — that is the word they will recognise. In one line, what it gives
    them that a chat message does not: it keeps every week, it remembers what
    they ticked off and wrote, and they can share it with their team.
-2. **Get the connector display names right.** Ask what their ClientSuccess
-   connector and their mail connector are called in their own Claude, under
-   Customize then Connectors. These go into `CONFIG.csServer` and
+2. **Get the connector display names right.** Take them from the connection
+   check if one has already run, or from `setup` if it is running — only ask
+   if neither has them. They are what their ClientSuccess connector and their
+   mail connector are called in their own Claude, under Customize then
+   Connectors. These go into `CONFIG.csServer` and
    `CONFIG.mailServer` and into the `mcp` capability declaration, and they must
    match exactly. A wrong name fails silently at runtime. If they have no mail
    connector, leave it out rather than guessing.
-3. Run a weekly briefing first, so the page is born with real data rather than
-   as an empty shell.
-   Build with whatever is known. `voiceGuide`, `bookingLink`, `introTemplate`
-   and `teamEmails` all have working fallbacks when empty, so a missing answer
-   is never a reason to delay the build — fill them in later and update the
-   Artifact then. The fields that must be right at build time are `ownerName`,
-   `ownerFirstName`, `csServer` and `mailServer`.
-4. Copy the template, fill in every `CONFIG` field from the profile, and set
+3. **Run a weekly briefing before building anything.** The page is born with
+   that week in it or it is not finished. A page with no week looks broken to
+   someone who has never seen it working. If `setup` already ran one, use that
+   — do not run it twice.
+4. Build with whatever else is known. `voiceGuide`, `bookingLink`,
+   `introTemplate` and `teamEmails` all have working fallbacks when empty, so a
+   missing answer is never a reason to delay the build — fill them in later and
+   update the Artifact then. The fields that must be right at build time are
+   `ownerName`, `ownerFirstName`, `csServer` and `mailServer`.
+5. Copy the template, fill in every `CONFIG` field from the profile, and set
    the `<title>` tag to match `CONFIG.title` — the artifact takes its name
    from that tag, not from the title given at publish. Then publish it with
    the capabilities the specification lists.
-5. Write the first week into `weeks`, and its actions into `actions`.
-6. Verify by reading back both collections, and say in one line what was
-   checked.
-7. Give the user the link and tell them, briefly: it is private until they
+6. Write the first week into `weeks`, and its actions into `actions`.
+7. **Verify before you hand it over.** Read both collections back. If `weeks`
+   is empty, the build is not done — write the week and check again. Say in one
+   line what you confirmed: the week label and the number of actions.
+8. Give the user the link and tell them, briefly: it is private until they
    share it, their notes save as they type, and it fills up week by week.
 
 ## Feeding it each week
