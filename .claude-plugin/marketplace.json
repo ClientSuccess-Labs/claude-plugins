@@ -1,0 +1,16 @@
+{
+  "name": "clientsuccess",
+  "description": "Claude plugins from ClientSuccess for customer success leaders and their teams",
+  "owner": {
+    "name": "ClientSuccess",
+    "url": "https://www.clientsuccess.com"
+  },
+  "plugins": [
+    {
+      "name": "weekly-executive-briefing",
+      "displayName": "Weekly Executive Briefing",
+      "source": "./plugins/weekly-executive-briefing",
+      "description": "A weekly executive briefing on your customers, built from your ClientSuccess data and refreshed every Monday."
+    }
+  ]
+}
