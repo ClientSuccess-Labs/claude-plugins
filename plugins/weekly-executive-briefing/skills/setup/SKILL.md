@@ -93,17 +93,28 @@ they are defaults which can be changed afterwards:
   customers marked churned, who stay in ARR until their term ends
 - A plain, warm, direct voice for any drafting
 
-Then:
+Then, in this order. Do not reorder them, and do not stop part-way:
 
-1. Run their first weekly briefing on live data.
-2. Build the Artifact from it with the `briefing-page` skill.
-3. Write that first week into it.
-4. Give them the link and open it.
+1. **Run their first weekly briefing on live data.** Do this BEFORE building
+   anything. The briefing is the content; the page is only where it goes.
+2. Build the Artifact with the `briefing-page` skill, passing it the briefing
+   you just ran. It already has their name, timezone and connector names from
+   Step 2 — it must not ask again.
+3. Write that week into the `weeks` collection, and its actions into
+   `actions`.
+4. **Read both collections back and confirm the week is there.** Say in one
+   line what you checked: the week label and how many actions were written.
+5. Give them the link and open it.
 
-**This conversation does not end without that Artifact.** Do not close by
-telling them to start another conversation and run the briefing there. A
-handoff instruction is not a deliverable; most people will not come back and
-do it.
+**Done means a briefing they can read on that page — not a page.** An Artifact
+with no week in it is a failure, not a partial success: it looks broken to
+someone who has never seen it working, and they will not know to ask for a
+briefing. If step 4 shows no week, go back and write it before doing anything
+else.
+
+Do not close by telling them to start another conversation and run the briefing
+there. A handoff instruction is not a deliverable; most people will not come
+back and do it.
 
 There is no separate proving step. The first briefing on their real data is the
 proof — it reports how many accounts were evaluated and names any gaps.
