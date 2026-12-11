@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "clientsuccess": {
+      "type": "http",
+      "url": "https://mcp.clientsuccess.com/api/mcp"
+    }
+  }
+}
