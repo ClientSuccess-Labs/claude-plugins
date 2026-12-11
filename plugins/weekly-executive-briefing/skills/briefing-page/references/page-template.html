@@ -1,0 +1,624 @@
+
+<title>Weekly Briefing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a briefing binder — one tab per Monday, plus a running action ledger that carries open items forward. */
+:root{
+  --bg:#f5f6f4; --surface:#ffffff; --ink:#1b2430; --muted:#5d6876; --line:#dfe3e0;
+  --accent:#1f5f7a; --accent-soft:#e3eef2;
+  --crit:#b3261e; --crit-soft:#fbe9e7; --warn:#9a6200; --warn-soft:#fdf1dc; --ok:#2e7d4f; --ok-soft:#e5f3ea;
+  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --surface:#1a2129; --ink:#e6eaee; --muted:#9aa5b1; --line:#2b3540;
+  --accent:#7fb8cf; --accent-soft:#1d3440;
+  --crit:#f2938b; --crit-soft:#3a1f1d; --warn:#e8b65c; --warn-soft:#352a17; --ok:#83c99d; --ok-soft:#1b3125; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --surface:#1a2129; --ink:#e6eaee; --muted:#9aa5b1; --line:#2b3540;
+  --accent:#7fb8cf; --accent-soft:#1d3440;
+  --crit:#f2938b; --crit-soft:#3a1f1d; --warn:#e8b65c; --warn-soft:#352a17; --ok:#83c99d; --ok-soft:#1b3125; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+h1{font-family:var(--display);font-weight:600;font-size:2rem;line-height:1.1;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.stats{display:flex;gap:20px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;align-items:flex-start}
+.stat b{font-family:var(--mono);font-size:1.5rem;font-weight:500;font-variant-numeric:tabular-nums}
+.stat span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{appearance:none;border:0;background:none;color:var(--muted);font:500 .9rem var(--body);padding:10px 14px;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tab .n{font-family:var(--mono);font-size:.75rem;margin-left:6px;color:var(--accent)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font:500 .82rem var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--surface);border-radius:6px;padding:7px 14px;font:500 .85rem var(--body);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{padding:3px 9px;font-size:.78rem}
+h2{font-family:var(--display);font-weight:600;font-size:1.3rem;margin:0}
+h3{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600}
+.group{display:flex;flex-direction:column;gap:8px}
+.list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:12px 14px;border-top:1px solid var(--line);align-items:start}
+.row:first-child{border-top:0}
+.row.done .what{text-decoration:line-through;color:var(--muted)}
+.row.fading{animation:fadeout 4s ease-in forwards}
+@keyframes fadeout{0%,70%{opacity:1}100%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.row.fading{animation:none;opacity:.6}}
+.row input[type=checkbox]{width:18px;height:18px;margin-top:2px;accent-color:var(--accent)}
+.what{min-width:0}
+.acct{font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.8rem;color:var(--muted);margin-top:4px}
+.meta .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:600 .7rem var(--mono);padding:1px 7px;border-radius:4px;letter-spacing:.03em}
+.P1{background:var(--crit-soft);color:var(--crit)} .P2{background:var(--warn-soft);color:var(--warn)} .P3{background:var(--accent-soft);color:var(--accent)} .P4{background:var(--bg);color:var(--muted)}
+.suggest{margin-top:8px;padding:8px 10px;border-radius:6px;background:var(--ok-soft);color:var(--ok);font-size:.82rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.linkish{background:none;border:0;color:var(--muted);font:400 .78rem var(--body);cursor:pointer;padding:0}
+.linkish:hover{color:var(--ink)}
+.bottom{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 18px}
+.bottom ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.badge{display:inline-block;font:600 .68rem var(--body);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:4px;background:var(--warn-soft);color:var(--warn);margin-left:8px;vertical-align:middle}
+.sec{display:flex;flex-direction:column;gap:8px}
+.item{padding:12px 14px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item p{margin:4px 0 0;max-width:72ch}
+.tag{font:500 .72rem var(--mono);color:var(--accent);margin-left:6px}
+.mine{background:var(--accent-soft);border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:6px}
+.mine .list{border-color:var(--line)}
+.ups{list-style:none;margin:8px 0 0;padding:0 0 0 10px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:3px;font-size:.84rem}
+.ups .when{font:500 .72rem var(--mono);color:var(--muted);margin-right:8px}
+.ups .asked{font:600 .66rem var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-right:6px}
+.ups .more{color:var(--muted);font-size:.76rem}
+.addup{margin-top:6px}
+.cmp{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.cmp textarea{font:400 .88rem var(--body);padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);resize:vertical;min-height:52px;width:100%}
+.cmp-f,.reply-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.reply{margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.reply-h{font:600 .7rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.reply-b{margin:0;white-space:pre-wrap;font:400 .86rem/1.5 var(--body);color:var(--ink);max-width:72ch}
+.reply .to{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--muted)}
+.reply .to input{font:400 .84rem var(--body);padding:4px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--ink);width:min(240px,60vw)}
+.ok{color:var(--ok);font-size:.82rem;font-weight:500}
+.coord{margin-top:6px;font-size:.8rem;color:var(--ink);background:var(--accent-soft);border-radius:6px;padding:5px 9px;max-width:72ch}
+.coord b{font:600 .66rem var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-right:6px}
+.meta .host{color:var(--accent);font-weight:500}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cat{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 10px;font:500 .8rem var(--body);color:var(--ink);text-decoration:none}
+.cat b{font-family:var(--mono);font-weight:500}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--muted))}
+.sec .list{border-left:4px solid var(--c,var(--line))}
+.sec h3{display:flex;align-items:center;gap:8px}
+.flist{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fold{border-top:1px solid var(--line)}
+.fold:first-child{border-top:0}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 16px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary:hover{background:var(--accent-soft)}
+.fold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.fold .ft{font-weight:600;font-size:.95rem}
+.fold .n{margin-left:auto;font-family:var(--mono);font-size:.8rem;min-width:24px;text-align:center;padding:1px 7px;border-radius:999px;background:var(--bg);color:var(--ink)}
+.fold .chev{width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;margin-right:2px}
+.fold[open] .chev{transform:rotate(45deg)}
+.fold .fhint{margin:0;padding:0 16px 8px 34px;font-size:.82rem;color:var(--muted)}
+.fold>.list{border:0;border-top:1px solid var(--line);border-left:3px solid var(--c,transparent);border-radius:0;margin-left:16px}
+.fold>.sub{padding:0 16px 8px 34px}
+.fold>.empty{margin:0 16px 12px}
+.radar{gap:8px}
+.item{padding:9px 14px}
+.c-severe{--c:var(--crit)} .c-churn{--c:#c4572a} .c-issues{--c:var(--warn)} .c-rel{--c:#7a5aa8} .c-adopt{--c:var(--accent)} .c-renew{--c:#8a7a2a} .c-win{--c:var(--ok)} .c-leaving{--c:var(--muted)}
+.ctag{font:600 .68rem var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--c,var(--muted))}
+.why{margin:6px 0 0;font-size:.86rem;color:var(--ink);max-width:72ch;opacity:.85}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:8px;padding:28px;color:var(--muted);text-align:center}
+form.add{display:grid;grid-template-columns:1.2fr 2fr 1fr .6fr auto;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px}
+form.add input,form.add select{font:400 .88rem var(--body);padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);min-width:0}
+.note{font-size:.8rem;color:var(--muted)}
+.err{color:var(--crit);font-size:.85rem}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.score div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.score b{font-family:var(--mono);font-size:1.35rem;font-weight:500;font-variant-numeric:tabular-nums}
+.score span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.score small{font-size:.8rem;color:var(--muted)}
+.score small.up{color:var(--ok)}.score small.down{color:var(--crit)}
+.prep{margin:6px 0 0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:2px}
+.snzmenu{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:flex-end;max-width:180px}
+.snzmenu .btn{padding:3px 8px}
+.snzd{font-size:.75rem;color:var(--warn);text-align:right}
+.ibtns{display:flex;gap:4px}
+.ibtn{background:none;border:0;padding:4px;border-radius:6px;color:var(--muted);cursor:pointer;line-height:0}
+.ibtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ibtn:hover{color:var(--ink);background:var(--accent-soft)}
+.ibtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (max-width:720px){.snzmenu{justify-content:flex-start;max-width:none}.snzd{text-align:left}}
+@media (max-width:720px){form.add{grid-template-columns:1fr}.row{grid-template-columns:24px 1fr}.side{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="pageTitle">Weekly Briefing</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="stats" id="stats" aria-live="polite"></div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="view"><div class="empty">Loading your briefings…</div></main>
+  <p class="note" id="footnote"></p>
+</div>
+
+<script>
+(() => {
+  // ---------------------------------------------------------------
+  // CONFIG — the only block that changes per person. Fill every field
+  // from the Briefing Profile before publishing. Nothing below this
+  // block should need editing.
+  // ---------------------------------------------------------------
+  const CONFIG = {
+    title: "Weekly Briefing",              // page heading
+    subtitle: "Monday radar, calls and follow-ups",
+    scheduleNote: "Your actions come first; open a Radar category for detail. Ticking a box saves it for everyone who can edit this page.",
+    ownerName: "",                         // e.g. "Jordan Reyes"
+    ownerFirstName: "",                    // e.g. "Jordan"
+    ownerTitle: "",                        // e.g. "VP of Customer Success"
+    ownerEmail: "",                        // used to find their own sent mail
+    company: "",                           // their company
+    companyDescription: "",                // one clause, e.g. "a logistics software company"
+    bookingLink: "",                       // meeting link, or "" to omit
+    signOff: "All the best,",              // line above their name
+    signature: "",                         // full signature block (lines joined by \n) if their mail app does NOT add it to pasted drafts; "" if it does
+    timezone: "America/Denver",            // their timezone
+    teamOwners: [],                        // names for the owner dropdown
+    teamEmails: {},                        // lowercased name -> email, for BCC
+    csServer: "ClientSuccess MCP",         // connector DISPLAY NAME in their Claude
+    mailServer: "Gmail",                   // their mail connector display name
+    voiceGuide: "",                        // how they write, from setup
+    introTemplate: "",                     // optional fixed template for new-sponsor intros
+    emailFont: "-apple-system,Helvetica,Arial,sans-serif", // font family for copied/drafted email, optional; leave as is unless the user asks
+    emailFontSize: "14px"                  // e.g. "12px" to match a mail app set to size 12
+  };
+  const ownerAliases = [CONFIG.ownerFirstName, CONFIG.ownerName].filter(Boolean);
+
+  const state = { weeks: [], actions: [], tab: "", status: "open", owner: "all", db: null, readOnly: false, msg: "" };
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const fmtDate = (iso) => { if (!iso) return ""; const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso); return isNaN(d) ? esc(iso) : d.toLocaleDateString(undefined, { month: "short", day: "numeric" }); };
+  const days = (iso) => { const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso); return Math.max(0, Math.round((Date.now() - d) / 864e5)); };
+  const isMine = (o) => { const s = String(o || "").toLowerCase(); return ownerAliases.some(n => s.startsWith(n.toLowerCase())); };
+  const prioRank = { P1: 1, P2: 2, P3: 3, P4: 4 };
+  const CATS = [["severe risk","c-severe"],["churn risk","c-churn"],["recurring issues","c-issues"],["relationship changes","c-rel"],["adoption","c-adopt"],["renewals at risk","c-renew"],["wins","c-win"],["growth","c-win"],["already leaving","c-leaving"]];
+  const ymd = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const today = () => ymd(new Date());
+  const isSnoozed = (a) => a.status === "open" && !!a.snoozedUntil && a.snoozedUntil > today();
+  const isLive = (a) => a.status === "open" && !isSnoozed(a);
+  function snoozeDate(k) {
+    const d = new Date();
+    if (k === "m") { const n = new Date(d.getFullYear(), d.getMonth() + 1, 1); while (n.getDay() !== 1) n.setDate(n.getDate() + 1); return ymd(n); }
+    const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7 * Number(k)); return ymd(mon);
+  }
+  const catClass = (t) => { const s = String(t || "").toLowerCase(); const m = CATS.find(([k]) => s.startsWith(k)); return m ? m[1] : ""; };
+  const slug = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+  (() => { const h1 = document.getElementById("pageTitle"); if (h1) h1.textContent = CONFIG.title;
+    try { document.title = CONFIG.title; } catch (e) {}
+    const sb = document.getElementById("sub"); if (sb) sb.textContent = CONFIG.subtitle;
+    const fn = document.getElementById("footnote"); if (fn) fn.textContent = CONFIG.scheduleNote; })();
+
+  try { const h = location.hash.slice(1); if (h) state.tab = h; } catch (e) {}
+
+  function setTab(t) { state.tab = t; try { history.replaceState(null, "", "#" + t); } catch (e) {} render(); }
+
+  function renderTabs() {
+    const open = state.actions.filter(isLive).length;
+    const tabs = [];
+    for (const w of state.weeks) {
+      const id = "w" + w.id;
+      tabs.push(`<button class="tab" role="tab" aria-selected="${state.tab === id}" data-tab="${esc(id)}">${esc(w.label || "Week of " + fmtDate(w.weekOf))}${w.isTest ? " (test)" : ""}</button>`);
+    }
+    tabs.push(`<button class="tab" role="tab" aria-selected="${state.tab === "actions"}" data-tab="actions">All actions<span class="n">${open}</span></button>`);
+    $("#tabs").innerHTML = tabs.join("");
+  }
+
+  function renderStats() {
+    const open = state.actions.filter(isLive);
+    const weekAgo = Date.now() - 7 * 864e5;
+    const doneWk = state.actions.filter(a => a.status === "done" && a.completedAt && new Date(a.completedAt) >= weekAgo).length;
+    const overdue = open.filter(a => a.createdAt && days(a.createdAt) > 14).length;
+    $("#stats").innerHTML = [
+      [open.filter(a => isMine(a.owner)).length, "Open for you"],
+      [open.filter(a => !isMine(a.owner)).length, "Open for CSMs"],
+      [doneWk, "Done last 7 days"],
+      [overdue, "Open 14+ days"]
+    ].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  }
+
+  function actionRow(a) {
+    const done = a.status === "done", dropped = a.status === "dropped";
+    const age = a.createdAt ? days(a.createdAt) : null;
+    const meta = [
+      `<span>${esc(a.owner || "Unassigned")}</span>`,
+      a.weekOf ? `<span>From week of ${fmtDate(a.weekOf)}</span>` : "",
+      done && a.completedAt ? `<span>Done ${fmtDate(a.completedAt)}</span>` : (age !== null && !dropped ? `<span class="mono">${age}d open</span>` : ""),
+      a.draft ? `<span>Email draft: ${esc(a.draft)}</span>` : "",
+      dropped ? `<span>Dismissed</span>` : "",
+      (!done && !dropped && a.snoozedUntil && !isSnoozed(a)) ? `<span class="snzd">Back from snooze</span>` : ""
+    ].join("");
+    const snz = isSnoozed(a);
+    const sideBtns = (ui.fade[a.id] && (done || dropped) && !state.readOnly) ? `<button class="linkish" data-act="undo" data-id="${esc(a.id)}">Undo</button>` : state.readOnly || done ? "" : dropped
+      ? `<button class="linkish" data-act="reopen" data-id="${esc(a.id)}">Reopen</button>`
+      : snz
+        ? `<span class="snzd">Snoozed to ${fmtDate(a.snoozedUntil)}</span><button class="linkish" data-act="wake" data-id="${esc(a.id)}">Bring back now</button>`
+        : ui.snz[a.id]
+          ? `<div class="snzmenu" role="group" aria-label="Snooze until"><button class="btn small ghost" data-act="snooze" data-k="1" data-id="${esc(a.id)}">1 week</button><button class="btn small ghost" data-act="snooze" data-k="2" data-id="${esc(a.id)}">2 weeks</button><button class="btn small ghost" data-act="snooze" data-k="3" data-id="${esc(a.id)}">3 weeks</button><button class="btn small ghost" data-act="snooze" data-k="m" data-id="${esc(a.id)}">Next month</button><button class="linkish" data-act="snzmenu" data-id="${esc(a.id)}">Cancel</button></div>`
+          : `<div class="ibtns"><button class="ibtn" data-act="snzmenu" data-id="${esc(a.id)}" aria-label="Snooze" title="Snooze"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M5.5 4 3 6.5M18.5 4 21 6.5M7.5 19 6 21M16.5 19 18 21"/></svg></button><button class="ibtn" data-act="drop" data-id="${esc(a.id)}" aria-label="Dismiss" title="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></button></div>`;
+    const sug = (!done && a.suggestDone) ? `<div class="suggest"><span>Looks done: ${esc(a.evidence || "activity found")}</span>${state.readOnly ? "" : `<button class="btn small" data-act="done" data-id="${esc(a.id)}">Confirm done</button><button class="linkish" data-act="unsuggest" data-id="${esc(a.id)}">Not yet</button>`}</div>` : "";
+    const note = (a.category ? `<div class="ctag ${catClass(a.category)}" style="margin-top:4px">${esc(a.category)}</div>` : "") + (a.why ? `<p class="why">${esc(a.why)}</p>` : "") + (a.note ? `<div class="meta"><span>${esc(a.note)}</span></div>` : "") + (a.coordination ? `<div class="coord"><b>Coordination</b> ${esc(a.coordination)}</div>` : "");
+    return `<div class="row ${done || dropped ? "done" : ""}${ui.fade[a.id] && (done || dropped) ? " fading" : ""}">
+      <input type="checkbox" aria-label="Mark done: ${esc(a.account)}" ${done ? "checked" : ""} ${state.readOnly || dropped ? "disabled" : ""} data-act="toggle" data-id="${esc(a.id)}">
+      <div class="what"><div><span class="acct">${esc(a.account)}</span> · ${esc(a.text)}</div><div class="meta">${meta}</div>${note}${sug}${threadHtml(a)}</div>
+      <div class="side"><span class="pill ${esc(a.priority || "P4")}">${esc(a.priority || "P4")}</span>${sideBtns}</div>
+    </div>`;
+  }
+
+  // ---- Inline updates + Ask Claude ----
+  const ui = { open: null, drafts: {}, busy: {}, live: {}, toFor: {}, err: {}, gmailOk: {}, snz: {}, fade: {}, openSec: {} };
+  document.addEventListener("toggle", (ev) => { const d = ev.target; if (d && d.dataset && d.dataset.sec) ui.openSec[d.dataset.sec] = d.open; }, true);
+  function fade(id) { ui.fade[id] = Date.now(); setTimeout(() => { delete ui.fade[id]; render(); }, 4000); }
+  const CSM_EMAIL = CONFIG.teamEmails || {};
+  const firstEmail = (s) => (String(s || "").match(/[\w.+-]+@[\w-]+\.[\w.-]+/) || [""])[0];
+  function csmFor(a) {
+    if (!isMine(a.owner)) return a.owner;
+    for (const w of state.weeks) for (const s of (w.sections || [])) for (const i of (s.items || [])) {
+      if (i.account && a.account && i.account.toLowerCase().startsWith(a.account.toLowerCase().split(" (")[0]) && i.owner) return i.owner.replace(/^Enablement Manager:\s*/i, "");
+    }
+    return "";
+  }
+  function briefingText(a) {
+    for (const w of state.weeks) for (const s of (w.sections || [])) for (const i of (s.items || [])) {
+      if (i.account && a.account && i.account.toLowerCase().startsWith(a.account.toLowerCase().split(" (")[0])) return `${s.title}: ${i.text || ""} (ARR ${i.arr || "unknown"}, renews ${i.renewal || "unknown"})`;
+    }
+    return "";
+  }
+  function splitEmail(text) {
+    const m = String(text).match(/^\s*(?:To:[ \t]*([^\n]*)\n)?\s*Subject:\s*(.+)\n+([\s\S]*)$/i);
+    return m ? { to: firstEmail(m[1] || ""), subject: m[2].trim(), body: m[3].trim() } : null;
+  }
+  const MDLINK = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+  const plainBody = (b) => String(b).replace(MDLINK, "$1: $2");
+  const htmlBody = (b) => '<div style="font-family:' + esc(CONFIG.emailFont) + ';font-size:' + esc(CONFIG.emailFontSize) + ';font-weight:400;color:#000000">' + String(b).split(/\n/).map(l => esc(l).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>')).join("<br>") + "</div>";
+  function mailtoFor(a, em, to) {
+    const bcc = CSM_EMAIL[(csmFor(a) || "").toLowerCase()];
+    const q = ["subject=" + encodeURIComponent(em.subject), "body=" + encodeURIComponent(plainBody(em.body))];
+    if (bcc) q.unshift("bcc=" + encodeURIComponent(bcc));
+    return "mailto:" + encodeURIComponent(firstEmail(to || em.to || "")).replace(/%40/g, "@") + "?" + q.join("&");
+  }
+  function threadHtml(a) {
+    const ups = Array.isArray(a.updates) ? a.updates : [];
+    const shown = ups.slice(-3);
+    const list = shown.length ? `<ul class="ups">${ups.length > 3 ? `<li class="more">${ups.length - 3} earlier update${ups.length - 3 > 1 ? "s" : ""}</li>` : ""}${shown.map(u => `<li><span class="when">${fmtDate(u.at)}</span>${u.ask ? `<span class="asked">Asked Claude</span>` : ""}${esc(u.text)}</li>`).join("")}</ul>` : "";
+    const replyText = ui.live[a.id] != null ? ui.live[a.id] : (a.claude && a.claude.text);
+    let reply = "";
+    if (replyText || ui.busy[a.id] || ui.err[a.id]) {
+      const em = replyText ? splitEmail(replyText) : null;
+      const canGmail = em && state.mcp && !ui.busy[a.id];
+      const to = ui.toFor[a.id] ?? (a.claude && a.claude.to) ?? "";
+      reply = `<div class="reply" aria-live="polite"><div class="reply-h">Claude${ui.busy[a.id] ? " is writing…" : ""}</div>
+        ${replyText != null && replyText !== false ? `<pre class="reply-b"${ui.live[a.id] != null ? ` data-live="${esc(a.id)}"` : ""}>${esc(replyText || "")}</pre>` : ""}
+        ${ui.err[a.id] ? `<div class="err">${esc(ui.err[a.id])}</div>` : ""}
+        ${replyText && !ui.busy[a.id] ? `<div class="reply-f">
+          ${em ? `<a class="btn small" href="${esc(mailtoFor(a, em, to))}" target="_top" rel="noopener">Open in your mail app</a>` : ""}
+          <button class="${em ? "btn small ghost" : "linkish"}" data-act="copy" data-id="${esc(a.id)}">${em ? "Copy for your mail app" : "Copy"}</button>
+          ${canGmail ? (ui.gmailOk[a.id] || (a.claude && a.claude.drafted) ? `<span class="ok">Saved to email drafts</span>` : `<label class="to">To <input id="to-${esc(a.id)}" data-to="${esc(a.id)}" value="${esc(to)}" placeholder="name@company.com" autocomplete="off"></label><button class="linkish" data-act="gmail" data-id="${esc(a.id)}">Save to email drafts</button>`) : ""}
+          <button class="linkish" data-act="clearreply" data-id="${esc(a.id)}">Dismiss</button></div>` : ""}</div>`;
+    }
+    const composer = ui.open === a.id ? `<div class="cmp">
+        <textarea id="cmp-${esc(a.id)}" data-cmp="${esc(a.id)}" rows="2" placeholder="What happened, or what should Claude do? e.g. Found their exec sponsor: Jane Doe, CFO, jane@acme.com. Write an intro email.">${esc(ui.drafts[a.id] || "")}</textarea>
+        <div class="cmp-f"><button class="btn small" data-act="save" data-id="${esc(a.id)}">Save update</button>${state.sample ? `<button class="btn small ghost" data-act="ask" data-id="${esc(a.id)}">Save and ask Claude</button>` : ""}<button class="linkish" data-act="cancel" data-id="${esc(a.id)}">Cancel</button></div></div>`
+      : (state.readOnly || !state.db ? "" : `<button class="linkish addup" data-act="compose" data-id="${esc(a.id)}">+ Update${ups.length ? ` · ${ups.length}` : ""}</button>`);
+    return list + reply + composer;
+  }
+  async function addUpdate(a, text, ask) {
+    const ups = (Array.isArray(a.updates) ? a.updates : []).concat([{ text, at: new Date().toISOString(), ask: !!ask }]);
+    await write(a.id, { updates: ups.slice(-30) });
+  }
+  const mcpText = (r) => { try { const p = r && (r.payload !== undefined ? r.payload : r.content); return (typeof p === "string" ? p : JSON.stringify(p)).slice(0, 8000); } catch (e) { return ""; } };
+  function claudeTools() {
+    if (!state.mcp) return undefined;
+    return [
+      { name: "get_account_contacts", description: "Look up a customer by name in the CS platform: returns the assigned CSM (managedByEmployee) and every contact with title, email, status (ACTIVE/INACTIVE) and badges (executiveSponsor, champion, keyContact), plus last engagement date.",
+        inputSchema: { type: "object", properties: { account: { type: "string", description: "Customer name, e.g. Acme Corp" } }, required: ["account"] },
+        execute: async ({ account }) => {
+          const c = await state.mcp.callTool(CONFIG.csServer, "cs_raw", { tool: "list_clients", args: { name: account, columns: ["id", "name", "managedByEmployee", "clientType"], timezone: CONFIG.timezone } });
+          const txt = mcpText(c); const id = (txt.match(/\|\s*(\d{6,})\s*\|/) || [])[1];
+          if (!id) return "No account found for " + account + ". " + txt.slice(0, 500);
+          const k = await state.mcp.callTool(CONFIG.csServer, "cs_raw", { tool: "list_client_contacts", args: { clientId: Number(id), columns: ["firstName", "lastName", "title", "email", "executiveSponsor", "champion", "keyContact", "status", "lastEngagementDate"], timezone: CONFIG.timezone } });
+          return "ACCOUNT:\n" + txt.slice(0, 1500) + "\n\nCONTACTS:\n" + mcpText(k);
+        } },
+      { name: "search_my_sent_email", description: "Search the user's own sent email (last 60 days) and return the newest matching email's full text. Use a company name, person, or subject keywords.",
+        inputSchema: { type: "object", properties: { query: { type: "string" } }, required: ["query"] },
+        execute: async ({ query }) => {
+          const sr = await state.mcp.callTool(CONFIG.mailServer, "search_threads", { query: "in:sent newer_than:60d " + query, pageSize: 3 });
+          const p = sr && sr.payload; const th = p && Array.isArray(p.threads) ? p.threads : [];
+          if (!th.length) return "No sent email found for: " + query;
+          const t = await state.mcp.callTool(CONFIG.mailServer, "get_thread", { threadId: th[0].id, messageFormat: "PLAIN_TEXT" });
+          const msgs = (t && t.payload && t.payload.messages) || [];
+          const mine = msgs.filter(m => (CONFIG.ownerEmail && String(m.sender || "").toLowerCase().includes(CONFIG.ownerEmail.toLowerCase()))).slice(-1)[0] || msgs.slice(-1)[0] || {};
+          return ("To: " + (mine.toRecipients || []).join(", ") + "\nSubject: " + (mine.subject || "") + "\n\n" + (mine.plaintextBody || mine.snippet || "")).slice(0, 4000);
+        } }
+    ];
+  }
+  async function askClaude(a, request) {
+    if (!state.sample) return;
+    ui.busy[a.id] = true; ui.live[a.id] = ""; ui.err[a.id] = ""; ui.gmailOk[a.id] = false;
+    const prior = (a.updates || []).map(u => `- ${u.at.slice(0, 10)}: ${u.text}`).join("\n") || "none";
+    const csm = csmFor(a);
+    const who = [CONFIG.ownerName, CONFIG.ownerTitle && ("" + CONFIG.ownerTitle), CONFIG.company && ("of " + CONFIG.company + (CONFIG.companyDescription ? " (" + CONFIG.companyDescription + ")" : ""))].filter(Boolean).join(", ");
+    const link = CONFIG.bookingLink ? `offer their calendar as the Markdown link [grab time on my calendar](${CONFIG.bookingLink}) (never paste a bare URL)` : "offer to find a time that works";
+    const prompt = `You help ${who || "a customer success leader"} act on their weekly customer briefing.
+
+ACCOUNT: ${a.account}
+ACTION: ${a.text} (owner: ${a.owner}, priority ${a.priority}, category ${a.category || "n/a"})
+WHY IT MATTERS: ${a.why || "n/a"}
+NOTES (contacts etc.): ${a.note || "n/a"}
+BRIEFING CONTEXT: ${briefingText(a) || "n/a"}
+TEAM COORDINATION (meetings and conversations by the user or their team): ${a.coordination || "not checked"}
+ACCOUNT CSM: ${csm || "unknown"}
+EARLIER UPDATES:
+${prior}
+
+THE REQUEST NOW: ${request}
+
+Rules:
+- Coordinate with the team. If TEAM COORDINATION shows a teammate has a meeting booked with this customer or spoke with this contact in the last 7 days, say so in one line first and suggest joining that meeting or checking with the teammate, unless the request already accounts for it. When you write the email, mention the teammate's recent conversation naturally.
+- Look things up instead of guessing. Use get_account_contacts for the account's CSM, active contacts, exec sponsor and email addresses (badges: executiveSponsor, champion, keyContact; INACTIVE means they have left). Use search_my_sent_email when the request refers to an email they sent, or to match how they write to someone. Only use a [PLACEHOLDER] when the lookup truly has no answer. Never guess an email address from a name pattern: only use an address that appears in the CS platform, their sent email, or their own updates; otherwise leave the To line blank and say so.
+- If they ask for an email, reply with exactly: a first line "To: the address, or blank if unknown", a line "Subject: the subject", a blank line, then the body. Nothing before or after.
+- Write in their voice: ${CONFIG.voiceGuide || "open with the first name and a comma on its own line; the first sentence says why you are writing (no warm-up, never \"I hope you're doing well\"); usually 3-6 plain, conversational sentences, not polished, no tidy three-part lists; warm and direct; mention the CSM by first name when natural; one clear, low-pressure ask, never hedged; no corporate words like leverage, synergy, alignment or circle back"}. ${link}. Sign off "${CONFIG.signOff}" then "${CONFIG.ownerFirstName || CONFIG.ownerName}". ${CONFIG.signature ? "Then a blank line and exactly this signature:\n" + CONFIG.signature + "\n(their mail app does not add it to pasted drafts)." : "Never add a signature block; their mail app adds it."} No buzzwords, no product pitch, no emojis.
+${CONFIG.introTemplate ? "- For an intro to a NEW exec sponsor or new leader, use this exact template and only fill the bracketed parts:\n" + CONFIG.introTemplate : ""}
+- Never bring up the customer's renewal, renewal date, contract, pricing or expansion in an email unless the request specifically mentions it. The renewal can be the internal reason for reaching out, but the email is about the relationship.
+- Never mention health scores, risk ratings, Pulse, or internal speculation in anything customer-facing.
+- Use [BRACKETED PLACEHOLDERS] for any fact you do not have. Never invent names, dates or numbers.
+- If they are not asking for an email, answer in at most 5 short lines and end with one suggested next step.`;
+    render();
+    try {
+      const r = await state.sample(prompt, { cache: false, modelTier: "default", tools: claudeTools(), onText: ({ text }) => { ui.live[a.id] = text; paintReply(a.id); } });
+      const text = (r && r.text) || ui.live[a.id] || "";
+      const se = splitEmail(text);
+      ui.toFor[a.id] = ui.toFor[a.id] || (se && se.to) || firstEmail(request);
+      ui.busy[a.id] = false;
+      await write(a.id, { claude: { text, at: new Date().toISOString(), request, to: ui.toFor[a.id] || "", drafted: false } });
+      delete ui.live[a.id];
+    } catch (e) {
+      ui.busy[a.id] = false;
+      ui.err[a.id] = e && e.code === "not_granted" ? "Claude isn't enabled for this page. Allow it in the page's permissions to use this." : e && e.code === "rate_limited" ? "Claude is busy. Try again in a minute." : "Claude couldn't answer that. Try again.";
+    }
+    render();
+  }
+  function paintReply(id) {
+    const el = document.querySelector(`.reply-b[data-live="${CSS.escape(id)}"]`);
+    if (el) { el.textContent = ui.live[id]; return; }
+    render();
+  }
+  async function saveGmail(a) {
+    const text = a.claude && a.claude.text; const em = text && splitEmail(text);
+    const to = (document.getElementById("to-" + a.id) || {}).value || "";
+    if (!em || !state.mcp) return;
+    if (!firstEmail(to)) { ui.err[a.id] = "Add the recipient's email address first."; return render(); }
+    ui.err[a.id] = "";
+    const csm = csmFor(a); const bcc = CSM_EMAIL[(csm || "").toLowerCase()];
+    try {
+      const plain = plainBody(em.body); const html = htmlBody(em.body);
+      await state.mcp.callTool(CONFIG.mailServer, "create_draft", { to: [firstEmail(to)], subject: em.subject, body: plain, htmlBody: html, ...(bcc ? { bcc: [bcc] } : {}) });
+      ui.gmailOk[a.id] = true;
+      await write(a.id, { claude: { ...a.claude, to: firstEmail(to), drafted: true }, draft: em.subject });
+    } catch (e) {
+      ui.err[a.id] = e && e.code === "server_not_connected" ? "Your email connector isn't enabled for this page. Copy the text instead." : "Couldn't save the email draft. Copy the text instead.";
+    }
+    render();
+  }
+
+  function sortActions(list) {
+    return list.slice().sort((x, y) => (prioRank[x.priority] || 9) - (prioRank[y.priority] || 9) || String(x.createdAt).localeCompare(String(y.createdAt)));
+  }
+
+  function filtered() {
+    return state.actions.filter(a =>
+      (state.status === "all" || (state.status === "open" ? (isLive(a) || ui.fade[a.id]) : state.status === "snoozed" ? isSnoozed(a) : (a.status === "done" || a.status === "dropped"))) &&
+      (state.owner === "all" || (state.owner === "mine" ? isMine(a.owner) : !isMine(a.owner))));
+  }
+
+  function renderTracker() {
+    const chip = (k, v, l) => `<button class="chip" aria-pressed="${state[k] === v}" data-chip="${k}" data-val="${v}">${l}</button>`;
+    const list = filtered();
+    const srt = state.status === "archive" ? (l) => l.slice().sort((x, y) => String(y.completedAt || y.droppedAt || "").localeCompare(String(x.completedAt || x.droppedAt || ""))) : sortActions;
+    const mine = srt(list.filter(a => isMine(a.owner)));
+    const csm = srt(list.filter(a => !isMine(a.owner)));
+    const block = (title, arr) => arr.length ? `<section class="group"><h3>${title} · ${arr.length}</h3><div class="list">${arr.map(actionRow).join("")}</div></section>` : "";
+    const body = (mine.length || csm.length)
+      ? block("Your actions", mine) + block("CSM follow-ups", csm)
+      : `<div class="empty">${state.actions.length ? "Nothing matches these filters." : "No actions yet. Monday's briefing will add them here, or add one below."}</div>`;
+    const form = state.readOnly || !state.db ? "" : `
+      <form class="add" id="addForm" aria-label="Add an action">
+        <input id="fAcct" required placeholder="Account" autocomplete="off">
+        <input id="fText" required placeholder="What needs to happen" autocomplete="off">
+        <select id="fOwner">${[CONFIG.ownerName || "Me"].concat(CONFIG.teamOwners || []).concat(["Other"]).map(n => `<option>${esc(n)}</option>`).join("")}</select>
+        <select id="fPrio"><option>P1</option><option selected>P2</option><option>P3</option><option>P4</option></select>
+        <button class="btn" type="submit">Add</button>
+      </form>`;
+    return `<div class="group" style="gap:16px">
+      <div class="toolbar"><div class="chips">${chip("status","open","Open")}${chip("status","snoozed","Snoozed")}${chip("status","archive","Archive")}${chip("status","all","All")}</div>
+      <div class="chips">${chip("owner","all","Everyone")}${chip("owner","mine","Mine")}${chip("owner","csm","CSMs")}</div></div>
+      ${state.msg ? `<div class="err">${esc(state.msg)}</div>` : ""}
+      ${body}${form}</div>`;
+  }
+
+  function renderWeek(w) {
+    const isLatest = state.weeks.length && state.weeks[0].weekOf === w.weekOf;
+    const snoozedHere = state.actions.filter(a => isSnoozed(a) && (a.weekOf === w.weekOf || isLatest)).length;
+    const acts = sortActions(state.actions.filter(a => a.weekOf === w.weekOf && !isSnoozed(a)));
+    const carried = isLatest ? sortActions(state.actions.filter(a => isMine(a.owner) && (isLive(a) || ui.fade[a.id]) && a.weekOf < w.weekOf)) : [];
+    const shown = (a) => (a.status !== "done" && a.status !== "dropped") || !!ui.fade[a.id];
+    const archD = acts.filter(a => isMine(a.owner) && !shown(a)).length, archC = acts.filter(a => !isMine(a.owner) && !shown(a)).length;
+    const archLink = (n) => n ? ` · ${n} done or dismissed <button class="linkish" data-act="viewarch">View archive</button>` : "";
+    const myActs = acts.filter(a => isMine(a.owner) && shown(a)).concat(carried);
+    const myOpen = myActs.filter(isLive).length;
+    const csmActs = acts.filter(a => !isMine(a.owner) && shown(a));
+    const sc = (w.scorecard || []).map(t => `<div><span>${esc(t.label)}</span><b>${esc(t.value)}</b>${t.note ? `<small class="${t.trend === "up" ? "up" : t.trend === "down" ? "down" : ""}">${esc(t.note)}</small>` : ""}</div>`).join("");
+    const meetings = Array.isArray(w.meetings) ? `<section class="sec" id="sec-meetings" style="--c:var(--accent)"><h3><span class="dot" style="background:var(--accent)"></span>This week's customer meetings · you and your team</h3>${w.meetings.length ? `<div class="list">${w.meetings.map(m => `<div class="item"><div><span class="acct">${esc(m.account)}</span>${m.when ? `<span class="tag">${esc(m.when)}</span>` : ""}</div>
+        <div class="meta">${[m.title && `<span>${esc(m.title)}</span>`, m.attendees && `<span>With ${esc(m.attendees)}</span>`, m.arr && `<span class="mono">${esc(m.arr)}</span>`, m.owner && `<span>${esc(m.owner)}</span>`, m.host && `<span class="host">Ours: ${esc(m.host)}</span>`].filter(Boolean).join("")}</div>
+        ${(m.prep || []).length ? `<ul class="prep">${m.prep.map(p => `<li>${esc(p)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</div>` : `<div class="empty">No customer meetings on your or your team's calendars this week.</div>`}</section>` : "";
+    const touches = Array.isArray(w.execTouches) ? `<section class="sec" id="sec-exec-touches" style="--c:var(--warn)"><h3><span class="dot" style="background:var(--warn)"></span>Overdue exec touches · strategic 90 days, key 180 days</h3>${w.execTouches.length ? `<div class="list">${w.execTouches.map(i => `<div class="item"><div><span class="acct">${esc(i.account)}</span>${i.segment ? `<span class="tag">${esc(i.segment)}</span>` : ""}</div>
+        <div class="meta">${[i.arr && `<span class="mono">${esc(i.arr)}</span>`, i.owner && `<span>${esc(i.owner)}</span>`, i.lastTouch && `<span>Your last touch: ${esc(i.lastTouch)}</span>`, i.renewal && `<span>Renews ${esc(i.renewal)}</span>`].filter(Boolean).join("")}</div>
+        ${i.text ? `<p>${esc(i.text)}</p>` : ""}</div>`).join("")}</div>` : `<div class="empty">You're current with every strategic and key account.</div>`}</section>` : "";
+    const bl = (w.bottomLine || []).map(t => `<li>${esc(t)}</li>`).join("");
+    const counts = (w.sections || []).filter(s => s.items && s.items.length && !/already leaving/i.test(s.title)).map(s => `<a class="cat ${catClass(s.title)}" href="#" data-jump="sec-${slug(s.title)}"><span class="dot"></span>${esc(s.title)} <b>${s.items.length}</b></a>`).join("");
+    const fold = (id, cls, title, n, body, dflt, hint) => { const open = id in ui.openSec ? ui.openSec[id] : !!dflt; return `<details class="fold ${cls}" id="${id}" data-sec="${id}"${open ? " open" : ""}><summary><span class="dot"></span><span class="ft">${title}</span>${n != null ? `<span class="n">${n}</span>` : ""}<span class="chev" aria-hidden="true"></span></summary>${hint ? `<p class="fhint">${hint}</p>` : ""}${body}</details>`; };
+    const secs = (w.sections || []).filter(s => s.items && s.items.length).map(s => fold("sec-" + slug(s.title), catClass(s.title), esc(s.title), s.items.length, `<div class="list">${s.items.map(i => `<div class="item"><div><span class="acct">${esc(i.account)}</span>${i.tag ? `<span class="tag">${esc(i.tag)}</span>` : ""}</div>
+        <div class="meta">${[i.arr && `<span class="mono">${esc(i.arr)}</span>`, i.owner && `<span>${esc(i.owner)}</span>`, i.renewal && `<span>Renews ${esc(i.renewal)}</span>`].filter(Boolean).join("")}</div>
+        ${i.text ? `<p>${esc(i.text)}</p>` : ""}</div>`).join("")}</div>`, false, s.hint ? esc(s.hint) : "")).join("");
+    return `<div class="group" style="gap:14px">
+      ${sc ? `<div class="score" aria-label="Scorecard">${sc}</div>` : ""}
+      <div class="bottom"><h2>${esc(w.label || "Week of " + fmtDate(w.weekOf))}${w.isTest ? `<span class="badge">Test run</span>` : ""}</h2>
+        <p class="sub">Generated ${fmtDate(w.runDate)}${w.coverage ? " · " + esc(w.coverage) : ""}</p>${bl ? `<ul>${bl}</ul>` : ""}</div>
+      <section class="group mine"><h2>Your actions</h2><p class="sub" style="margin:0">${myOpen} open for you${carried.length ? ` · ${carried.length} carried over from earlier weeks` : ""}${snoozedHere ? ` · ${snoozedHere} snoozed` : ""}${archLink(archD)}</p>${myActs.length ? `<div class="list">${myActs.map(actionRow).join("")}</div>` : `<div class="empty">${archD ? "All clear. Everything here is done or dismissed." : "Nothing for you this week."}</div>`}</section>
+      ${meetings}
+      ${touches}
+      ${secs ? `<section class="group radar"><h2>Radar</h2><div class="flist">${secs}</div></section>` : ""}
+      <div class="flist">${fold("sec-csm", "", "CSM follow-ups", csmActs.filter(isLive).length, `<p class="sub" style="margin:0 0 6px">Open items from this week${archLink(archC)}. Older open items are under All actions.</p>${csmActs.length ? `<div class="list">${csmActs.map(actionRow).join("")}</div>` : `<div class="empty">No CSM follow-ups this week.</div>`}`, false)}</div>
+    </div>`;
+  }
+
+  function render() {
+    renderTabs(); renderStats();
+    if (!state.db && !state.weeks.length) { $("#view").innerHTML = `<div class="empty">Open this page in Claude while signed in to see your briefings and tick off actions.</div>`; return; }
+    if (!state.tab || (state.tab !== "actions" && !state.weeks.some(x => "w" + x.id === state.tab))) {
+      if (state.weeks.length) state.tab = "w" + state.weeks[0].id;
+      else if (state.weeksLoaded) state.tab = "actions";
+      else { renderTabs(); $("#view").innerHTML = `<div class="empty">Loading your briefings…</div>`; return; }
+    }
+    if (state.tab !== "actions") {
+      const w = state.weeks.find(x => "w" + x.id === state.tab);
+      $("#view").innerHTML = renderWeek(w); renderTabs(); return;
+    }
+    $("#view").innerHTML = renderTracker();
+  }
+  // Keep an open composer's focus and caret across live re-renders.
+  const baseRender = render;
+  render = function () {
+    const ae = document.activeElement; const key = ae && ae.id; const pos = ae && typeof ae.selectionStart === "number" ? ae.selectionStart : null;
+    baseRender();
+    if (key) { const el = document.getElementById(key); if (el && el !== document.activeElement) { el.focus(); if (pos != null) try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+  };
+
+  async function write(id, patch) {
+    if (!state.db) return;
+    try { state.msg = ""; await state.db.doc("actions/" + id).update(patch); }
+    catch (e) {
+      if (e && e.code === "invalid_argument") { state.readOnly = true; state.msg = "You can view this page but not change it."; }
+      else state.msg = "Couldn't save that change. Try again in a moment.";
+      render();
+    }
+  }
+
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-tab],[data-chip],[data-act],[data-jump]");
+    if (t && t.dataset.jump) { const d = document.getElementById(t.dataset.jump); if (d && d.tagName === "DETAILS") { d.open = true; ui.openSec[d.id] = true; } }
+    if (!t) return;
+    if (t.dataset.jump) { ev.preventDefault(); const el = document.getElementById(t.dataset.jump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if (t.dataset.tab) return setTab(t.dataset.tab);
+    if (t.dataset.chip) { state[t.dataset.chip] = t.dataset.val; return render(); }
+    const id = t.dataset.id, act = t.dataset.act;
+    if (act === "toggle") return; // handled on change
+    const a = state.actions.find(x => x.id === id);
+    if (act === "compose") { ui.open = id; render(); const ta = document.getElementById("cmp-" + id); if (ta) ta.focus(); return; }
+    if (act === "cancel") { ui.open = null; delete ui.drafts[id]; return render(); }
+    if ((act === "save" || act === "ask") && a) {
+      const text = (ui.drafts[id] || "").trim(); if (!text) return;
+      ui.open = null; delete ui.drafts[id];
+      addUpdate(a, text, act === "ask").then(() => { if (act === "ask") askClaude(state.actions.find(x => x.id === id) || a, text); });
+      return;
+    }
+    if (act === "copy" && a) {
+      const txt = (a.claude && a.claude.text) || ""; const em = splitEmail(txt);
+      const plain = em ? plainBody(em.body) : txt; const html = em ? htmlBody(em.body) : null;
+      const done = () => { t.textContent = em ? "Copied. Paste into a new message" : "Copied"; };
+      try {
+        if (html && window.ClipboardItem && navigator.clipboard.write) {
+          navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([plain], { type: "text/plain" }) })]).then(done, () => navigator.clipboard.writeText(plain).then(done, () => {}));
+        } else navigator.clipboard.writeText(plain).then(done, () => {});
+      } catch (e) {}
+      return;
+    }
+    if (act === "gmail" && a) return saveGmail(a);
+    if (act === "clearreply" && a) { delete ui.live[id]; ui.err[id] = ""; write(id, { claude: null }); return; }
+    if (act === "viewarch") { state.status = "archive"; state.owner = "all"; return setTab("actions"); }
+    if (act === "undo") { delete ui.fade[id]; write(id, { status: "open", completedAt: null }); }
+    if (act === "done") { fade(id); write(id, { status: "done", completedAt: new Date().toISOString(), suggestDone: false }); }
+    if (act === "unsuggest") write(id, { suggestDone: false });
+    if (act === "drop") { fade(id); write(id, { status: "dropped", droppedAt: new Date().toISOString() }); }
+    if (act === "snzmenu") { ui.snz[id] = !ui.snz[id]; return render(); }
+    if (act === "snooze") { ui.snz[id] = false; write(id, { snoozedUntil: snoozeDate(t.dataset.k), snoozedAt: new Date().toISOString(), suggestDone: false }); }
+    if (act === "wake") write(id, { snoozedUntil: null });
+    if (act === "reopen") write(id, { status: "open", completedAt: null });
+  });
+  document.addEventListener("input", (ev) => {
+    const t = ev.target;
+    if (t.dataset && t.dataset.cmp) ui.drafts[t.dataset.cmp] = t.value;
+    if (t.dataset && t.dataset.to) ui.toFor[t.dataset.to] = t.value;
+  });
+  document.addEventListener("keydown", (ev) => {
+    const t = ev.target;
+    if (t.dataset && t.dataset.cmp && ev.key === "Enter" && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); document.querySelector(`[data-act="save"][data-id="${CSS.escape(t.dataset.cmp)}"]`)?.click(); }
+  });
+  document.addEventListener("change", (ev) => {
+    const t = ev.target;
+    if (t.dataset && t.dataset.act === "toggle") {
+      if (t.checked) fade(t.dataset.id); else delete ui.fade[t.dataset.id];
+      write(t.dataset.id, t.checked ? { status: "done", completedAt: new Date().toISOString(), suggestDone: false } : { status: "open", completedAt: null });
+    }
+  });
+  document.addEventListener("submit", async (ev) => {
+    if (ev.target.id !== "addForm") return;
+    ev.preventDefault();
+    const acct = $("#fAcct").value.trim(), text = $("#fText").value.trim();
+    if (!acct || !text || !state.db) return;
+    const now = new Date();
+    const mon = new Date(now); mon.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    const weekOf = mon.toISOString().slice(0, 10);
+    try {
+      await state.db.collection("actions").add({ account: acct, text, owner: $("#fOwner").value, priority: $("#fPrio").value, status: "open", weekOf, createdAt: now.toISOString(), source: "manual" });
+      state.msg = "";
+    } catch (e) { state.msg = e && e.code === "invalid_argument" ? "You can view this page but not change it." : "Couldn't add that action. Try again in a moment."; render(); }
+  });
+
+  render();
+
+  (async () => {
+    const db = window.claude && window.claude.use ? await window.claude.use("db") : null;
+    if (!db) { render(); return; }
+    state.db = db;
+    window.claude.use("sample").then(s => { state.sample = s || null; render(); }).catch(() => {});
+    window.claude.use("mcp").then(m => { state.mcp = m || null; render(); }).catch(() => {});
+    try {
+      const user = await window.claude.use("user");
+      if (user && typeof user.can === "function") { const c = await user.can("data.write"); if (c === false) state.readOnly = true; }
+    } catch (e) {}
+    db.collection("weeks").onSnapshot(snap => {
+      state.weeks = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.weekOf).localeCompare(String(a.weekOf)));
+      state.weeksLoaded = true;
+      render();
+    }, () => { state.msg = "Couldn't load briefings."; render(); });
+    db.collection("actions").onSnapshot(snap => {
+      state.actions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      render();
+    }, () => { state.msg = "Couldn't load actions."; render(); });
+  })();
+})();
+</script>
